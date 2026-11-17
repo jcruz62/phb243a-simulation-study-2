@@ -1,19 +1,22 @@
 # When Poisson Lies: Robust Inference for Overdispersed Counts
 
-A Monte Carlo simulation study (UCSD FMPH 243A, Fall 2026) comparing how three count-regression approaches handle **overdispersion**: data where the variance is much larger than the mean.
+A Monte Carlo simulation study for PHB 243A (UC San Diego, Fall 2026) comparing how three count-regression approaches handle overdispersion: data where the variance is much larger than the mean.
 
-## In plain English
+Imagine counting something like hospital visits per patient. Most people have 0 or 1, but a few have 30. A Poisson model assumes the counts are fairly tidy (variance = mean). Real counts usually aren't. This study asks what happens to inference when we fit a Poisson model to counts like that, and whether a negative binomial model or robust (sandwich) standard errors do better.
 
-Imagine counting something like hospital visits per patient. Most people have 0 or 1, but a few have 30. A **Poisson** model assumes the counts are fairly tidy (variance = mean). Real counts usually aren't.
+The full write-up is in [writeup.md](writeup.md).
 
-We made fake data where we *know* the true answer, then asked three models to find it 1,000 times:
+## How the data were generated
 
-- All three models **found the right answer on average**.
-- But the Poisson model was **far too confident**. Its standard errors were about 10× too small, so it raised a false alarm **84–88% of the time** instead of the expected 5%.
-- The **negative binomial** model (which allows extra spread) raised a false alarm about 5% of the time, as a valid test should.
-- The **sandwich** (robust) standard errors fixed much of Poisson's problem without knowing the true variance, but needed larger samples.
+Each simulated dataset has n observations, generated in three steps:
 
-**Takeaway:** getting the estimate right isn't enough. You also need the right standard errors.
+1. Draw a covariate: x ~ N(1, 1).
+2. Compute each person's true mean count: μ = exp(β₀ + β₁x), with β₀ = β₁ = 1.
+3. Draw the count from a negative binomial: y ~ NB(μ, φ) with φ = 3, so Var(y | x) = μ(1 + 3μ), far larger than the mean.
+
+In R, step 3 is `rnbinom(n, size = 1/3, mu = mu)`, because R's `size` argument is 1/φ. We repeated this M = 1000 times for each sample size (n = 200 and 1000), using seed 243 so all three models were fit to the same 1000 datasets.
+
+Because the data were generated with β₁ = 1, we know the truth. That lets us check whether each model recovers β₁ and whether its Wald test of H₀: β₁ = 1 rejects only about 5% of the time, as it should.
 
 ## Setup
 
@@ -25,8 +28,6 @@ We made fake data where we *know* the true answer, then asked three models to fi
 | Sample sizes | n = 200, 1000 |
 | Monte Carlo replicates | M = 1000 (seed 243) |
 | Hypothesis | H₀: β₁ = 1 vs Hₐ: β₁ ≠ 1, Wald test at α = 0.05 |
-
-**Parameterization check:** R's `rnbinom()` uses `size = 1/φ`, so φ = 3 means `size = 1/3`. `glm.nb()` then reports `theta = 1/φ ≈ 0.33`.
 
 ## Models compared
 
@@ -47,22 +48,18 @@ We made fake data where we *know* the true answer, then asked three models to fi
 | Sandwich | 200 | 0.972 | 0.675 | 0.182 |
 | Sandwich | 1000 | 0.991 | 0.809 | 0.118 |
 
-A good model has a ratio near 1 and type I error near 0.05. With M = 1000, a true 5% rate falls between about 0.036 and 0.064 from Monte Carlo error alone.
+A good model has a variance ratio near 1 and a type I error near 0.05. With M = 1000, a true 5% rate falls between about 0.036 and 0.064 from Monte Carlo error alone.
 
-## Lessons
-
-1. **Check the variance assumption, not just the mean model.** All three models estimate β₁ without meaningful bias; they differ in how honestly they report uncertainty.
-2. **Poisson inference is invalid under overdispersion at any sample size.** More data doesn't fix a wrong variance formula.
-3. **When the variance model is correct, NB is both valid and the most efficient** (about 3× smaller empirical variance than Poisson).
-4. **Robust (sandwich) SEs are a safer default** when the variance form is unknown, but with heavy-tailed counts they need large samples.
+All three models estimate β₁ without meaningful bias; they differ in how honestly they report uncertainty. Poisson inference is invalid under overdispersion at any sample size, because more data doesn't fix a wrong variance formula. When the variance model is correct, the negative binomial is both valid and the most efficient, with about 3 times smaller empirical variance than Poisson. Robust (sandwich) standard errors are a safer default when the variance form is unknown, but with heavy-tailed counts they need large samples.
 
 ## Repository structure
 
 ```
 ├── README.md
+├── writeup.md                       # full write-up of the study
 ├── setup.R                          # one-time package setup
 ├── simulation/
-│   └── sim_study2.qmd               # full study: code, results table, findings
+│   └── sim_study2.qmd               # code, results table, findings
 └── phb243a-simulation-study-2.Rproj
 ```
 
@@ -75,8 +72,8 @@ Rscript setup.R                          # installs MASS, sandwich, knitr, rmark
 quarto render simulation/sim_study2.qmd  # makes the PDF (a few minutes)
 ```
 
-Or open the `.Rproj` in RStudio, open `simulation/sim_study2.qmd`, and click **Render**.
+Or open the `.Rproj` in RStudio, open `simulation/sim_study2.qmd`, and click Render.
 
 ## Authors
 
-Jade Cruz, Flossie Zhang, Yiyi Zhu, Yinan Zhu. Group project for FMPH 243A (UC San Diego).
+Jade Cruz, Flossie Zhang, Yiyi Zhu, Yinan Zhu. Group project for PHB 243A (UC San Diego).

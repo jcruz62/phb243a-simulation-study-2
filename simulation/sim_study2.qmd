@@ -1,6 +1,6 @@
 ---
 title: "Simulation Study 2: Poisson vs. Negative Binomial vs. Sandwich"
-subtitle: "FMPH 243A"
+subtitle: "PHB 243A"
 author: "Jade Cruz, Flossie Zhang, Yiyi Zhu, Yinan Zhu"
 date: today
 format: pdf
@@ -27,15 +27,15 @@ $$
 Var(y_i \mid x_i) = \mu_i (1 + \phi \mu_i)
 $$
 
-**Settings:** $\beta_0 = \beta_1 = 1$, $\phi = 3$, $n = 200$ and $1000$, $M = 1000$ Monte Carlo replicates.
+Settings: $\beta_0 = \beta_1 = 1$, $\phi = 3$, $n = 200$ and $1000$, $M = 1000$ Monte Carlo replicates.
 
-**Hypothesis:** $H_0: \beta_1 = 1$ vs. $H_a: \beta_1 \neq 1$. Because the data are generated with $\beta_1 = 1$, $H_0$ is true, so the rejection rate estimates the **type I error** (target: 0.05).
+Hypothesis: $H_0: \beta_1 = 1$ vs. $H_a: \beta_1 \neq 1$. Because the data are generated with $\beta_1 = 1$, $H_0$ is true, so the rejection rate estimates the type I error (target: 0.05).
 
 We fit three models and compare them:
 
-- **(a) Poisson:** assumes $Var = \mu$ (wrong here).
-- **(b) Negative binomial:** assumes $Var = \mu(1 + \phi\mu)$ (correct).
-- **(c) Semiparametric:** Poisson estimating equation with a sandwich variance, which does not assume a variance form.
+- (a) Poisson: assumes $Var = \mu$ (wrong here).
+- (b) Negative binomial: assumes $Var = \mu(1 + \phi\mu)$ (correct).
+- (c) Semiparametric: Poisson estimating equation with a sandwich variance, which does not assume a variance form.
 
 # One simulated dataset
 
@@ -144,15 +144,15 @@ knitr::kable(results, digits = 4,
              caption = "Monte Carlo results for beta1 (true value 1), M = 1000")
 ```
 
-**How to read the table:** a good model has bias $\approx 0$, ratio $\approx 1$ (its claimed variance matches the real variance), and type I error $\approx 0.05$. With $M = 1000$, a true 5% rate falls between about 0.036 and 0.064 by Monte Carlo error alone.
+How to read the table: a good model has bias $\approx 0$, ratio $\approx 1$ (its claimed variance matches the real variance), and type I error $\approx 0.05$. With $M = 1000$, a true 5% rate falls between about 0.036 and 0.064 by Monte Carlo error alone.
 
 # Findings
 
-**(a) Poisson.** The estimate of $\beta_1$ is approximately unbiased, because the mean model is correct and Poisson's estimating equation depends only on the mean. Its variance is badly underestimated (ratio about 0.01, so the SE is about 10 times too small), because it assumes $Var = \mu$. The Wald test therefore rejects the true null 84% to 88% of the time. A larger $n$ does not help, because the variance formula itself is wrong.
+(a) Poisson. The estimate of $\beta_1$ is approximately unbiased, because the mean model is correct and Poisson's estimating equation depends only on the mean. Its variance is badly underestimated (ratio about 0.01, so the SE is about 10 times too small), because it assumes $Var = \mu$. The Wald test therefore rejects the true null 84% to 88% of the time. A larger $n$ does not help, because the variance formula itself is wrong.
 
-**(b) Negative binomial.** The estimate is unbiased and the model-based variance matches the empirical variance (ratio about 1). Type I error (0.046 and 0.054) is within Monte Carlo error of 0.05. Its empirical variance is about 3 times smaller than Poisson's, so it is also the most efficient. The estimated theta is about 0.33 $= 1/\phi$, confirming the data were simulated as intended.
+(b) Negative binomial. The estimate is unbiased and the model-based variance matches the empirical variance (ratio about 1). Type I error (0.046 and 0.054) is within Monte Carlo error of 0.05. Its empirical variance is about 3 times smaller than Poisson's, so it is also the most efficient. The estimated theta is about 0.33 $= 1/\phi$, confirming the data were simulated as intended.
 
-**(c) Semiparametric (sandwich).** The estimate is identical to Poisson's, because both solve the same estimating equation. The sandwich variance uses the observed residuals instead of assuming a variance form, which fixes most of Poisson's problem. With heavy overdispersion, however, the variance depends on rare, extreme counts that small samples often miss, so the sandwich still underestimates the variance (ratio 0.67 and 0.81). Type I error improves from 0.18 to 0.12 as $n$ grows, but remains above 0.05.
+(c) Semiparametric (sandwich). The estimate is identical to Poisson's, because both solve the same estimating equation. The sandwich variance uses the observed residuals instead of assuming a variance form, which fixes most of Poisson's problem. With heavy overdispersion, however, the variance depends on rare, extreme counts that small samples often miss, so the sandwich still underestimates the variance (ratio 0.67 and 0.81). Type I error improves from 0.18 to 0.12 as $n$ grows, but remains above 0.05.
 
 # Conclusions
 
