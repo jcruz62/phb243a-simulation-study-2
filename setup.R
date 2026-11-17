@@ -1,23 +1,21 @@
 # ---------------------------------------------------------------------------
-# setup.R — run once to set up the R environment for this project.
+# setup.R — run once to install the packages this project needs.
 #   Rscript setup.R
-# Uses renv so everyone in the group gets the same package versions.
 # ---------------------------------------------------------------------------
 
-packages <- c("MASS", "sandwich", "ggplot2")
+packages <- c(
+  "MASS",      # glm.nb(): negative binomial regression
+  "sandwich",  # vcovHC(): sandwich (robust) variance
+  "knitr",     # kable() tables + rendering the .qmd
+  "rmarkdown"  # needed by Quarto to run R code chunks
+)
 
-if (!requireNamespace(package = "renv", quietly = TRUE)) {
-  install.packages(pkgs = "renv", repos = "https://cloud.r-project.org")
+# Only install the ones that aren't installed yet.
+missing <- packages[!vapply(X = packages, FUN = requireNamespace,
+                            FUN.VALUE = logical(1), quietly = TRUE)]
+
+if (length(missing) > 0) {
+  install.packages(pkgs = missing, repos = "https://cloud.r-project.org")
 }
 
-if (file.exists("renv.lock")) {
-  # Someone already locked versions: install exactly those.
-  renv::restore(prompt = FALSE)
-} else {
-  # First-time setup: create the project library, install, and lock versions.
-  renv::init(bare = TRUE, restart = FALSE)
-  renv::install(packages = packages, prompt = FALSE)
-  renv::snapshot(packages = packages, prompt = FALSE)
-}
-
-message("Environment ready. Next: Rscript scripts/run_simulation.R")
+message("Ready. Next: quarto render simulation/sim_study2.qmd")

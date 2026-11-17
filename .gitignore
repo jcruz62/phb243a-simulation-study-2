@@ -4,18 +4,13 @@
 .Rproj.user/
 .Ruserdata
 
-# renv: keep renv.lock and renv/activate.R, ignore the installed library
-renv/library/
-renv/local/
-renv/cellar/
-renv/lock/
-renv/python/
-renv/sandbox/
-renv/staging/
+# Quarto / knitr render output
+*_cache/
+*_files/
+.quarto/
+simulation/*.pdf
+simulation/*.html
 
 # OS / editor
 .DS_Store
 *.swp
-
-# Large or regenerated outputs (keep the folders via .gitkeep)
-results/*.rds
