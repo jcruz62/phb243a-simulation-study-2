@@ -2,7 +2,7 @@
 
 A Monte Carlo simulation study for PHB 243A (UC San Diego, Fall 2026) comparing how three count-regression approaches handle overdispersion: data where the variance is much larger than the mean.
 
-Imagine counting something like hospital visits per patient. Most people have 0 or 1, but a few have 30. A Poisson model assumes the counts are fairly tidy (variance = mean). Real counts usually aren't. This study asks what happens to inference when we fit a Poisson model to counts like that, and whether a negative binomial model or robust (sandwich) standard errors do better.
+Imagine counting something like hospital visits per patient. Most people have 0 or 1, but a few have 30. A Poisson model assumes the counts are fairly tidy (variance = mean). Real counts usually aren't. This study asks what happens to inference when a Poisson model is fit to counts like that, and whether a negative binomial model or robust (sandwich) standard errors do better.
 
 The full write-up is in [writeup.md](writeup.md).
 
@@ -14,9 +14,9 @@ Each simulated dataset has n observations, generated in three steps:
 2. Compute each person's true mean count: μ = exp(β₀ + β₁x), with β₀ = β₁ = 1.
 3. Draw the count from a negative binomial: y ~ NB(μ, φ) with φ = 3, so Var(y | x) = μ(1 + 3μ), far larger than the mean.
 
-In R, step 3 is `rnbinom(n, size = 1/3, mu = mu)`, because R's `size` argument is 1/φ. We repeated this M = 1000 times for each sample size (n = 200 and 1000), using seed 243 so all three models were fit to the same 1000 datasets.
+In R, step 3 is `rnbinom(n, size = 1/3, mu = mu)`, because R's `size` argument is 1/φ. This was repeated M = 1000 times for each sample size (n = 200 and 1000), using seed 243 so all three models were fit to the same 1000 datasets.
 
-Because the data were generated with β₁ = 1, we know the truth. That lets us check whether each model recovers β₁ and whether its Wald test of H₀: β₁ = 1 rejects only about 5% of the time, as it should.
+Because the data were generated with β₁ = 1, the truth is known. That makes it possible to check whether each model recovers β₁ and whether its Wald test of H₀: β₁ = 1 rejects only about 5% of the time, as it should.
 
 ## Setup
 

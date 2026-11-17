@@ -15,7 +15,7 @@ library(sandwich)  # vcovHC(): sandwich (robust) variance
 
 # The problem
 
-We simulate overdispersed counts from a negative binomial (NB) log-linear model:
+Overdispersed counts are simulated from a negative binomial (NB) log-linear model:
 
 $$
 y_i \mid x_i \sim NB(\mu_i, \phi), \qquad \log(\mu_i) = \beta_0 + \beta_1 x_i, \qquad x_i \sim N(1, 1)
@@ -31,7 +31,7 @@ Settings: $\beta_0 = \beta_1 = 1$, $\phi = 3$, $n = 200$ and $1000$, $M = 1000$ 
 
 Hypothesis: $H_0: \beta_1 = 1$ vs. $H_a: \beta_1 \neq 1$. Because the data are generated with $\beta_1 = 1$, $H_0$ is true, so the rejection rate estimates the type I error (target: 0.05).
 
-We fit three models and compare them:
+Three models are fit and compared:
 
 - (a) Poisson: assumes $Var = \mu$ (wrong here).
 - (b) Negative binomial: assumes $Var = \mu(1 + \phi\mu)$ (correct).
@@ -39,9 +39,9 @@ We fit three models and compare them:
 
 # One simulated dataset
 
-Before the full simulation, we generate a single dataset to see the overdispersion directly.
+Before the full simulation, a single dataset is generated to show the overdispersion directly.
 
-R's `rnbinom()` uses `size` $= r = 1/\phi$, so $\phi = 3$ means `size = 1/3`. Then `mu + mu^2/size` $= \mu(1 + \phi\mu)$, matching our model.
+R's `rnbinom()` uses `size` $= r = 1/\phi$, so $\phi = 3$ means `size = 1/3`. Then `mu + mu^2/size` $= \mu(1 + \phi\mu)$, matching the model.
 
 ```{r}
 #| label: one-dataset
@@ -129,7 +129,7 @@ run_sim <- function(n, model, M = 1000, seed = 243) {
 
 # Results
 
-We run every combination of model and sample size. Each call uses the same seed, so all three models are fit to the same 1000 datasets.
+Every combination of model and sample size is run. Each call uses the same seed, so all three models are fit to the same 1000 datasets.
 
 ```{r}
 #| label: run-sims

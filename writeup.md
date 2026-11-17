@@ -7,7 +7,7 @@ Jade Cruz, Flossie Zhang, Yiyi Zhu, Yinan Zhu
 
 Count outcomes are common in health research: hospital visits per patient, infections per ward, sequencing reads per gene. The standard starting model is Poisson regression, which assumes the variance of the count equals its mean. Real counts rarely behave that way. Imagine counting hospital visits per patient: most people have 0 or 1, but a few have 30. That extra spread, where the variance is much larger than the mean, is called overdispersion.
 
-Overdispersion does not change what the mean model says, so a Poisson fit can still get the right answer on average. The question this study asks is what it does to inference: are the standard errors, confidence intervals and tests still trustworthy? We compare three approaches:
+Overdispersion does not change what the mean model says, so a Poisson fit can still get the right answer on average. The question this study asks is what it does to inference: are the standard errors, confidence intervals and tests still trustworthy? Three approaches are compared:
 
 - (a) Poisson regression, which assumes Var(y | x) = μ.
 - (b) Negative binomial (NB) regression, which assumes Var(y | x) = μ(1 + φμ).
@@ -35,7 +35,7 @@ To see the overdispersion directly, one dataset with n = 200 (seed 1) had a mean
 
 ## 3. Hypothesis and Monte Carlo procedure
 
-We test H₀: β₁ = 1 vs. Hₐ: β₁ ≠ 1. Because the data are generated with β₁ = 1, H₀ is true, so every rejection is a false positive and the rejection rate estimates the type I error. A valid 0.05-level test should reject about 5% of the time.
+The hypothesis tested is H₀: β₁ = 1 vs. Hₐ: β₁ ≠ 1. Because the data are generated with β₁ = 1, H₀ is true, so every rejection is a false positive and the rejection rate estimates the type I error. A valid 0.05-level test should reject about 5% of the time.
 
 For each model and each sample size (n = 200 and 1000):
 
